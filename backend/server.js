@@ -1,19 +1,27 @@
 import express from "express";
 import cors from "cors";
-import "dotenv/config"
+import "dotenv/config";
 import cookieParser from "cookie-parser";
 import connectDB from "./config/mongodb.js";
+import authRoutes from "./route/auth.js";
 
+const app = express();
+const port = process.env.PORT || 4000;
 
-const app = express()
-const port = process.env.PORT || 4000
+// Connect MongoDB
+connectDB();
 
-connectDB()
-
+// Middlewares
 app.use(express.json());
-app.use(cookieParser())
-app.use(cors({credentials: true}))
+app.use(cookieParser());
+app.use(cors({
+  origin: process.env.FRONTEND_URL || "http://localhost:5173",
+  credentials: true,
+}));
 
-app.get("/", (req, res) => res.send("API Working"))
+// Routes
+app.get("/", (req, res) => res.send("✅ API Working"));
+app.use("/api/auth", authRoutes);
 
-app.listen(port, () => console.log(`Server started on PORT: ${port}`))
+// Start server
+app.listen(port, () => console.log(`🚀 Server started on PORT: ${port}`));
